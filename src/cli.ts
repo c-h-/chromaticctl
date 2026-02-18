@@ -20,6 +20,7 @@ import { snapshots } from "./commands/snapshots.js";
 import { diff } from "./commands/diff.js";
 import { accept } from "./commands/accept.js";
 import { review } from "./commands/review.js";
+import { login } from "./commands/login.js";
 
 function parseArgs(argv: string[]): { command: string; args: string[]; flags: Record<string, string | boolean> } {
 	const command = argv[0] ?? "help";
@@ -67,6 +68,7 @@ const HELP = `
 chromatic-ctl — CLI for reviewing Chromatic visual regression tests
 
 Commands:
+  login                           Sign in to Chromatic via browser (OAuth device flow)
   builds                          List the last build for a project
   snapshots <build-id>            List changed snapshots with before/after URLs
   diff <build-id>                 Show visual diff summary
@@ -90,6 +92,10 @@ async function main(): Promise<void> {
 
 	try {
 		switch (command) {
+			case "login":
+				await login();
+				break;
+
 			case "builds":
 				await builds({
 					projectId: getProjectId(flags),

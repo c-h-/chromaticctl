@@ -1,28 +1,59 @@
 /**
  * Chromatic GraphQL API client.
  *
- * Authentication: pass a **user token** (OAuth / CLI token) via `CHROMATIC_TOKEN`.
- * The project token only works for the chromatic CLI uploads — the public GraphQL
- * API requires a user-scoped token obtained via `createCLIToken` mutation or the
- * Chromatic dashboard (Account > Manage > Access Tokens).
+ * Two API endpoints:
+ * - https://www.chromatic.com/api — the addon/review API (requires OAuth JWT)
+ * - https://index.chromatic.com/graphql — the CLI upload API (uses project token)
+ *
+ * This client uses the /api endpoint for review operations.
+ * Authentication: OAuth device flow → JWT stored in ~/.chromatic-ctl/token.json
  */
 
-const CHROMATIC_API = "https://www.chromatic.com/graphql";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { homedir } from "node:os";
 
-export interface ClientOptions {
-	token: string;
+const CHROMATIC_API = "https://www.chromatic.com/api";
+const CONFIG_DIR = join(homedir(), ".chromatic-ctl");
+const TOKEN_FILE = join(CONFIG_DIR, "token.json");
+
+export interface TokenData {
+	accessToken: string;
+	expiresAt: number;
+}
+
+export function saveToken(data: TokenData): void {
+	mkdirSync(CONFIG_DIR, { recursive: true });
+	writeFileSync(TOKEN_FILE, JSON.stringify(data, null, 2));
+}
+
+export function loadToken(): TokenData | null {
+	if (!existsSync(TOKEN_FILE)) return null;
+	try {
+		const data = JSON.parse(readFileSync(TOKEN_FILE, "utf-8")) as TokenData;
+		// Check expiration with 60s buffer
+		if (data.expiresAt && Date.now() > (data.expiresAt - 60_000)) {
+			return null; // Expired
+		}
+		return data;
+	} catch {
+		return null;
+	}
 }
 
 export function getToken(): string {
-	const token = process.env.CHROMATIC_TOKEN;
-	if (!token) {
-		throw new Error(
-			"CHROMATIC_TOKEN environment variable is required.\n" +
-				"Get a user token from Chromatic dashboard: Account → Manage → Access Tokens,\n" +
-				"or run: chromatic-ctl create-token --project-id <id>",
-		);
-	}
-	return token;
+	// First check env var
+	const envToken = process.env.CHROMATIC_TOKEN;
+	if (envToken) return envToken;
+
+	// Then check stored token from device flow
+	const stored = loadToken();
+	if (stored) return stored.accessToken;
+
+	throw new Error(
+		"Not authenticated. Run `chromatic-ctl login` to sign in via browser,\n" +
+		"or set CHROMATIC_TOKEN environment variable.",
+	);
 }
 
 export async function gql<T = unknown>(
