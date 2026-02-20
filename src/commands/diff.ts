@@ -50,6 +50,6 @@ export async function diff(opts: DiffOptions): Promise<void> {
 	}
 
 	if (opts.json) {
-		console.log("\n" + JSON.stringify({ counts, statusCounts, tests: build.tests.nodes }, null, 2));
+		console.log(`\n${JSON.stringify({ counts, statusCounts, tests: build.tests.nodes }, null, 2)}`);
 	}
 }

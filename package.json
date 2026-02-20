@@ -1,29 +1,42 @@
 {
-  "name": "chromatic-ctl",
-  "version": "0.1.0",
-  "description": "CLI tool for reviewing Chromatic visual regression tests",
-  "type": "module",
-  "bin": {
-    "chromatic-ctl": "./dist/cli.js"
-  },
-  "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "biome check src/",
-    "lint:fix": "biome check --write src/",
-    "format": "biome format --write src/",
-    "prepublishOnly": "npm run build"
-  },
-  "keywords": ["chromatic", "visual-testing", "storybook"],
-  "author": "Charlie Hulcher <charlie@kindo.ai>",
-  "license": "MIT",
-  "private": true,
-  "devDependencies": {
-    "@biomejs/biome": "^1.9.0",
-    "@types/node": "^22.0.0",
-    "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
-  }
+	"name": "chromaticctl",
+	"version": "0.1.0",
+	"description": "CLI tool for reviewing Chromatic visual regression tests",
+	"type": "module",
+	"bin": {
+		"chromaticctl": "./dist/cli.js",
+		"chromatic-ctl": "./dist/cli.js"
+	},
+	"scripts": {
+		"build": "tsc",
+		"dev": "tsc --watch",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"lint": "biome check src/",
+		"lint:fix": "biome check --write src/",
+		"format": "biome format --write src/",
+		"typecheck": "tsc --noEmit",
+		"prepublishOnly": "npm run build"
+	},
+	"keywords": ["chromatic", "visual-testing", "storybook", "cli", "visual-regression"],
+	"author": "Charlie Hulcher <charlie@kindo.ai>",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/c-h-/chromatic-ctl.git"
+	},
+	"homepage": "https://github.com/c-h-/chromatic-ctl#readme",
+	"bugs": {
+		"url": "https://github.com/c-h-/chromatic-ctl/issues"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"files": ["dist", "README.md", "LICENSE"],
+	"devDependencies": {
+		"@biomejs/biome": "^1.9.0",
+		"@types/node": "^22.0.0",
+		"typescript": "^5.7.0",
+		"vitest": "^3.0.0"
+	}
 }

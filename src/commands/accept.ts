@@ -34,7 +34,9 @@ export async function accept(opts: AcceptOptions): Promise<void> {
 		process.exit(1);
 	}
 
-	const pendingTests = build.tests.nodes.filter((t) => t.status === "PENDING" || t.status === "DENIED");
+	const pendingTests = build.tests.nodes.filter(
+		(t) => t.status === "PENDING" || t.status === "DENIED",
+	);
 
 	if (pendingTests.length === 0) {
 		console.log("No pending changes to accept.");
@@ -63,7 +65,9 @@ export async function accept(opts: AcceptOptions): Promise<void> {
 		const count = result.reviewTest.updatedTests?.length ?? 0;
 		console.log(`✅ Accepted ${count} test(s).`);
 	} else {
-		console.log(`Found ${pendingTests.length} pending test(s). Use --all to accept all, or --test-id <id> for one.`);
+		console.log(
+			`Found ${pendingTests.length} pending test(s). Use --all to accept all, or --test-id <id> for one.`,
+		);
 		for (const t of pendingTests) {
 			const name = t.story ? `${t.story.component.title} / ${t.story.name}` : t.id;
 			console.log(`  🟡 ${name} (${t.id})`);

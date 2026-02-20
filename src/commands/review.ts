@@ -62,7 +62,9 @@ export async function review(opts: ReviewOptions): Promise<void> {
 
 	if (opts.json || !process.stdout.isTTY) {
 		// Machine-readable output for piping to vision model tools
-		console.log(JSON.stringify({ buildId: opts.buildId, buildNumber: build.number, pairs }, null, 2));
+		console.log(
+			JSON.stringify({ buildId: opts.buildId, buildNumber: build.number, pairs }, null, 2),
+		);
 	} else {
 		console.log(`Build #${build.number} — ${pairs.length} changed snapshot(s)\n`);
 		console.log("Snapshot pairs for vision model review:\n");
@@ -80,6 +82,6 @@ export async function review(opts: ReviewOptions): Promise<void> {
 		}
 
 		console.log("💡 Tip: Pipe to a vision model for automated review:");
-		console.log("   chromatic-ctl review <build-id> --json | <your-vision-tool>");
+		console.log("   chromaticctl review <build-id> --json | <your-vision-tool>");
 	}
 }

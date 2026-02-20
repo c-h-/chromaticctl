@@ -1,105 +1,143 @@
-# chromatic-ctl
+# chromaticctl
 
-CLI tool for reviewing [Chromatic](https://www.chromatic.com/) visual regression tests from the command line.
+CLI for reviewing [Chromatic](https://www.chromatic.com/) visual regression tests from the terminal.
 
-Built for integration with AI agents (OpenClaw) to automate visual regression review workflows.
+Built for integration with AI agents and automation workflows — pipe structured snapshot data to vision models for automated visual review.
 
-## Setup
-
-### 1. Install
+## Install
 
 ```bash
-cd ~/personal/chromatic-cli
-npm install
-npm run build
-npm link
+npm install -g chromaticctl
 ```
 
-### 2. Get a Chromatic Token
+Requires Node.js >= 20.
 
-You need a **user access token** (not a project token) for the Chromatic GraphQL API.
+## Authentication
 
-1. Go to your Chromatic dashboard
-2. Navigate to **Account → Manage → Access Tokens**
-3. Create a new token
-4. Export it:
+### Option A: OAuth device flow (recommended)
 
 ```bash
-export CHROMATIC_TOKEN="your-token-here"
+chromaticctl login
 ```
 
-### 3. Find your Project ID
+Opens your browser to sign in to Chromatic. The token is saved to `~/.chromatic-ctl/token.json` and refreshed automatically.
 
-Your Chromatic project ID looks like `Project:xxxxxxxxxx`. You can find it in the Chromatic dashboard URL or project settings.
+### Option B: Environment variable
 
 ```bash
-export CHROMATIC_PROJECT_ID="Project:your-project-id"
+export CHROMATIC_TOKEN="your-user-access-token"
 ```
 
-## Usage
+Get a user access token from **Chromatic dashboard > Account > Manage > Access Tokens**.
+
+## Quickstart
 
 ```bash
-# List the last build for a project
-chromatic-ctl builds --project-id Project:xxx
+# Sign in
+chromaticctl login
 
-# List the last build for a specific branch
-chromatic-ctl builds --project-id Project:xxx --branch main
+# List the latest build for a project
+chromaticctl builds --project-id Project:abc123
 
-# List changed snapshots with before/after URLs
-chromatic-ctl snapshots <build-id>
+# See what changed in a build
+chromaticctl diff <build-id>
 
-# Show visual diff summary
-chromatic-ctl diff <build-id>
+# Review snapshots with before/after URLs
+chromaticctl snapshots <build-id>
 
 # Accept all pending changes
-chromatic-ctl accept <build-id> --all
-
-# Accept a specific test
-chromatic-ctl accept <build-id> --test-id <test-id>
-
-# Output snapshot pairs for vision model analysis
-chromatic-ctl review <build-id>
-
-# Output as JSON (for piping)
-chromatic-ctl review <build-id> --json
+chromaticctl accept <build-id> --all
 ```
 
-## Vision Model Integration
+## CLI Reference
 
-The `review` command outputs structured data with before/after/diff image URLs that can be consumed by vision models:
+### `chromaticctl login`
 
-```bash
-# Pipe to a vision model for automated review
-chromatic-ctl review <build-id> --json | jq '.pairs[].comparisons[] | {before: .beforeUrl, after: .afterUrl}'
+Sign in to Chromatic via browser (OAuth device flow). Saves token to `~/.chromatic-ctl/token.json`.
+
+### `chromaticctl builds`
+
+List the latest build for a project.
+
+```
+chromaticctl builds --project-id <id> [--branch <name>] [--json]
+```
+
+| Flag | Description |
+|------|-------------|
+| `--project-id <id>` | Chromatic project ID (or set `CHROMATIC_PROJECT_ID`) |
+| `--branch <name>` | Filter builds by branch |
+| `--json` | Output as JSON |
+
+### `chromaticctl snapshots <build-id>`
+
+List changed snapshots with before/after image URLs.
+
+```
+chromaticctl snapshots <build-id> [--json]
+```
+
+### `chromaticctl diff <build-id>`
+
+Show visual diff summary — test result counts and review status breakdown.
+
+```
+chromaticctl diff <build-id> [--json]
+```
+
+### `chromaticctl accept <build-id>`
+
+Accept pending visual changes.
+
+```
+chromaticctl accept <build-id> --all
+chromaticctl accept <build-id> --test-id <test-id>
+```
+
+| Flag | Description |
+|------|-------------|
+| `--all` | Accept all pending changes in the build |
+| `--test-id <id>` | Accept a single test |
+
+### `chromaticctl review <build-id>`
+
+Output structured snapshot pairs for vision model analysis.
+
+```
+chromaticctl review <build-id> [--json]
 ```
 
 Each snapshot pair includes:
 - **beforeUrl** — baseline screenshot
-- **afterUrl** — new screenshot  
+- **afterUrl** — new screenshot
 - **diffUrl** — pixel diff overlay
 - **focusUrl** — focused diff overlay
+
+Example: pipe to a vision model for automated review:
+
+```bash
+chromaticctl review <build-id> --json | jq '.pairs[].comparisons[] | {before: .beforeUrl, after: .afterUrl}'
+```
 
 ## Environment Variables
 
 | Variable | Required | Description |
-|---|---|---|
-| `CHROMATIC_TOKEN` | Yes | User access token for Chromatic GraphQL API |
+|----------|----------|-------------|
+| `CHROMATIC_TOKEN` | No | User access token (alternative to `chromaticctl login`) |
 | `CHROMATIC_PROJECT_ID` | No | Default project ID (overridden by `--project-id`) |
-
-## API
-
-This tool uses the [Chromatic Public GraphQL API](https://www.chromatic.com/graphql) with the schema documented in [addon-visual-tests](https://github.com/chromaui/addon-visual-tests/blob/main/src/gql/public-schema.graphql).
-
-Key operations:
-- **Query `build(id)`** — Get build details with tests and comparisons
-- **Query `project(id)`** — Get project info and last build
-- **Mutation `reviewTest`** — Accept/deny individual tests or batch by build
 
 ## Development
 
 ```bash
-npm run dev        # Watch mode
-npm test           # Run tests
-npm run lint       # Lint with biome
-npm run lint:fix   # Auto-fix lint issues
+git clone https://github.com/c-h-/chromatic-ctl.git
+cd chromatic-ctl
+npm install
+npm run build
+npm test
+npm run typecheck
+npx biome check src/
 ```
+
+## License
+
+MIT

@@ -9,9 +9,9 @@
  * Authentication: OAuth device flow → JWT stored in ~/.chromatic-ctl/token.json
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
+import { join } from "node:path";
 
 const CHROMATIC_API = "https://www.chromatic.com/api";
 const CONFIG_DIR = join(homedir(), ".chromatic-ctl");
@@ -32,7 +32,7 @@ export function loadToken(): TokenData | null {
 	try {
 		const data = JSON.parse(readFileSync(TOKEN_FILE, "utf-8")) as TokenData;
 		// Check expiration with 60s buffer
-		if (data.expiresAt && Date.now() > (data.expiresAt - 60_000)) {
+		if (data.expiresAt && Date.now() > data.expiresAt - 60_000) {
 			return null; // Expired
 		}
 		return data;
@@ -51,8 +51,8 @@ export function getToken(): string {
 	if (stored) return stored.accessToken;
 
 	throw new Error(
-		"Not authenticated. Run `chromatic-ctl login` to sign in via browser,\n" +
-		"or set CHROMATIC_TOKEN environment variable.",
+		"Not authenticated. Run `chromaticctl login` to sign in via browser,\n" +
+			"or set CHROMATIC_TOKEN environment variable.",
 	);
 }
 
