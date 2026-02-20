@@ -1,28 +1,32 @@
 #!/usr/bin/env node
 
 /**
- * chromatic-ctl — CLI for reviewing Chromatic visual regression tests.
+ * chromaticctl — CLI for reviewing Chromatic visual regression tests.
  *
  * Usage:
- *   chromatic-ctl builds --project-id <id> [--branch <branch>] [--json]
- *   chromatic-ctl snapshots <build-id> [--json]
- *   chromatic-ctl diff <build-id> [--json]
- *   chromatic-ctl accept <build-id> [--all] [--test-id <id>]
- *   chromatic-ctl review <build-id> [--json]
+ *   chromaticctl builds --project-id <id> [--branch <branch>] [--json]
+ *   chromaticctl snapshots <build-id> [--json]
+ *   chromaticctl diff <build-id> [--json]
+ *   chromaticctl accept <build-id> [--all] [--test-id <id>]
+ *   chromaticctl review <build-id> [--json]
  *
  * Environment:
  *   CHROMATIC_TOKEN — Required. User access token for the Chromatic GraphQL API.
  *   CHROMATIC_PROJECT_ID — Default project ID (can be overridden with --project-id).
  */
 
-import { builds } from "./commands/builds.js";
-import { snapshots } from "./commands/snapshots.js";
-import { diff } from "./commands/diff.js";
 import { accept } from "./commands/accept.js";
-import { review } from "./commands/review.js";
+import { builds } from "./commands/builds.js";
+import { diff } from "./commands/diff.js";
 import { login } from "./commands/login.js";
+import { review } from "./commands/review.js";
+import { snapshots } from "./commands/snapshots.js";
 
-function parseArgs(argv: string[]): { command: string; args: string[]; flags: Record<string, string | boolean> } {
+function parseArgs(argv: string[]): {
+	command: string;
+	args: string[];
+	flags: Record<string, string | boolean>;
+} {
 	const command = argv[0] ?? "help";
 	const args: string[] = [];
 	const flags: Record<string, string | boolean> = {};
@@ -65,7 +69,7 @@ function getBuildId(args: string[], flags: Record<string, string | boolean>): st
 }
 
 const HELP = `
-chromatic-ctl — CLI for reviewing Chromatic visual regression tests
+chromaticctl — CLI for reviewing Chromatic visual regression tests
 
 Commands:
   login                           Sign in to Chromatic via browser (OAuth device flow)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBuild, formatTest, statusIcon, resultIcon } from "./format.js";
+import { formatBuild, formatTest, resultIcon, statusIcon } from "./format.js";
 import type { BuildData, Test } from "./types.js";
 
 describe("statusIcon", () => {

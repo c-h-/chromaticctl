@@ -10,7 +10,8 @@ const CLIENT_ID = "chromaui:addon-visual-tests";
 const POLL_INTERVAL = 5_000;
 
 function base64URLEncode(str: string): string {
-	return Buffer.from(str).toString("base64")
+	return Buffer.from(str)
+		.toString("base64")
 		.replace(/\+/g, "-")
 		.replace(/\//g, "_")
 		.replace(/=/g, "");
@@ -20,14 +21,15 @@ export async function login(): Promise<void> {
 	// Generate PKCE verifier + challenge
 	const verifier = base64URLEncode(
 		Math.random().toString(36).slice(2) +
-		Math.random().toString(36).slice(2) +
-		Math.random().toString(36).slice(2) +
-		Math.random().toString(36).slice(2),
+			Math.random().toString(36).slice(2) +
+			Math.random().toString(36).slice(2) +
+			Math.random().toString(36).slice(2),
 	);
-	
+
 	const { createHash } = await import("node:crypto");
 	const challengeBytes = createHash("sha256").update(verifier).digest();
-	const challenge = challengeBytes.toString("base64")
+	const challenge = challengeBytes
+		.toString("base64")
 		.replace(/\+/g, "-")
 		.replace(/\//g, "_")
 		.replace(/=/g, "");
@@ -43,22 +45,18 @@ export async function login(): Promise<void> {
 		throw new Error(`Failed to initiate login: ${authorizeRes.status} ${authorizeRes.statusText}`);
 	}
 
-	const {
-		device_code,
-		user_code,
-		verification_uri_complete,
-		expires_in,
-	} = (await authorizeRes.json()) as {
-		device_code: string;
-		user_code: string;
-		verification_uri_complete: string;
-		expires_in: number;
-	};
+	const { device_code, user_code, verification_uri_complete, expires_in } =
+		(await authorizeRes.json()) as {
+			device_code: string;
+			user_code: string;
+			verification_uri_complete: string;
+			expires_in: number;
+		};
 
-	console.log(`\nOpen this URL in your browser to sign in:\n`);
+	console.log("\nOpen this URL in your browser to sign in:\n");
 	console.log(`  ${verification_uri_complete}\n`);
 	console.log(`Your code: ${user_code}\n`);
-	console.log(`Waiting for authorization...`);
+	console.log("Waiting for authorization...");
 
 	// Try to open the browser
 	try {
@@ -91,7 +89,9 @@ export async function login(): Promise<void> {
 				expiresAt: Date.now() + tokenExpires * 1000,
 			});
 
-			console.log(`\n✓ Logged in successfully! Token saved to ~/.chromatic-ctl/token.json`);
+			console.log(
+				"\n✓ Logged in successfully! Token saved to ~/.chromatic-ctl/token.json\n  Config dir: ~/.chromatic-ctl/",
+			);
 			return;
 		}
 

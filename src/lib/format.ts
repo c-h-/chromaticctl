@@ -42,7 +42,8 @@ export function formatBuild(build: BuildData): string {
 	);
 	lines.push(`  Branch: ${build.branch} | Commit: ${build.commit.slice(0, 8)}`);
 	lines.push(`  Created: ${new Date(build.createdAt).toLocaleString()}`);
-	if (build.specCount != null) lines.push(`  Stories: ${build.specCount} | Components: ${build.componentCount}`);
+	if (build.specCount != null)
+		lines.push(`  Stories: ${build.specCount} | Components: ${build.componentCount}`);
 	if (build.testCount != null) lines.push(`  Tests: ${build.testCount}`);
 	if (build.webUrl) lines.push(`  URL: ${build.webUrl}`);
 	return lines.join("\n");

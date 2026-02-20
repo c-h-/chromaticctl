@@ -26,7 +26,9 @@ export async function snapshots(opts: SnapshotsOptions): Promise<void> {
 	}
 
 	const tests = build.tests.nodes;
-	console.log(`Build #${build.number} — ${tests.length} changed snapshot(s) of ${build.tests.totalCount} total\n`);
+	console.log(
+		`Build #${build.number} — ${tests.length} changed snapshot(s) of ${build.tests.totalCount} total\n`,
+	);
 
 	if (opts.json) {
 		console.log(JSON.stringify(tests, null, 2));
