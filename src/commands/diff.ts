@@ -1,9 +1,8 @@
 /** Show visual diff summary for a build. */
 
-import { gql } from "../lib/client.js";
+import { fetchBuildWithAllTests } from "../lib/client.js";
 import { formatBuild, resultIcon, statusIcon } from "../lib/format.js";
 import { GET_BUILD } from "../lib/queries.js";
-import type { BuildData } from "../lib/types.js";
 
 export interface DiffOptions {
 	buildId: string;
@@ -11,7 +10,7 @@ export interface DiffOptions {
 }
 
 export async function diff(opts: DiffOptions): Promise<void> {
-	const { build } = await gql<{ build: BuildData }>(GET_BUILD, { buildId: opts.buildId });
+	const build = await fetchBuildWithAllTests(GET_BUILD, { buildId: opts.buildId });
 
 	if (!build) {
 		console.error("Build not found");

@@ -1,9 +1,8 @@
 /** List changed snapshots for a build. */
 
-import { gql } from "../lib/client.js";
+import { fetchBuildWithAllTests } from "../lib/client.js";
 import { formatTestDetail } from "../lib/format.js";
 import { GET_BUILD_CHANGED_TESTS } from "../lib/queries.js";
-import type { BuildData } from "../lib/types.js";
 
 export interface SnapshotsOptions {
 	buildId: string;
@@ -11,7 +10,7 @@ export interface SnapshotsOptions {
 }
 
 export async function snapshots(opts: SnapshotsOptions): Promise<void> {
-	const { build } = await gql<{ build: BuildData }>(GET_BUILD_CHANGED_TESTS, {
+	const build = await fetchBuildWithAllTests(GET_BUILD_CHANGED_TESTS, {
 		buildId: opts.buildId,
 	});
 
