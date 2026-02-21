@@ -131,9 +131,3 @@ export const REVIEW_TEST = `
     }
   }
 `;
-
-export const CREATE_CLI_TOKEN = `
-  mutation CreateCLIToken($projectId: String!) {
-    createCLIToken(projectId: $projectId)
-  }
-`;
