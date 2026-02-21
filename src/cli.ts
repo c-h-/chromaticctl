@@ -15,6 +15,7 @@
  *   CHROMATIC_PROJECT_ID — Default project ID (can be overridden with --project-id).
  */
 
+import { readFileSync } from "node:fs";
 import { accept } from "./commands/accept.js";
 import { builds } from "./commands/builds.js";
 import { diff } from "./commands/diff.js";
@@ -85,6 +86,7 @@ Options:
   --json               Output as JSON
   --all                Accept all pending changes (with accept command)
   --test-id <id>       Accept a specific test (with accept command)
+  --version, -v        Show version number
 
 Environment:
   CHROMATIC_TOKEN        Required. User access token.
@@ -127,6 +129,14 @@ async function main(): Promise<void> {
 			case "review":
 				await review({ buildId: getBuildId(args, flags), json: !!flags.json });
 				break;
+
+			case "version":
+			case "--version":
+			case "-v": {
+				const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8"));
+				console.log(pkg.version);
+				break;
+			}
 
 			case "help":
 			case "--help":

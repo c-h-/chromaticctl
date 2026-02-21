@@ -3,9 +3,8 @@
  * Produces structured JSON with before/after/diff image URLs for each changed test.
  */
 
-import { gql } from "../lib/client.js";
+import { fetchBuildWithAllTests } from "../lib/client.js";
 import { GET_BUILD_CHANGED_TESTS } from "../lib/queries.js";
-import type { BuildData } from "../lib/types.js";
 
 export interface ReviewOptions {
 	buildId: string;
@@ -32,7 +31,7 @@ export interface SnapshotPair {
 }
 
 export async function review(opts: ReviewOptions): Promise<void> {
-	const { build } = await gql<{ build: BuildData }>(GET_BUILD_CHANGED_TESTS, {
+	const build = await fetchBuildWithAllTests(GET_BUILD_CHANGED_TESTS, {
 		buildId: opts.buildId,
 	});
 

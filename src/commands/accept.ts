@@ -1,8 +1,7 @@
 /** Accept changes on a build. */
 
-import { gql } from "../lib/client.js";
+import { fetchBuildWithAllTests, gql } from "../lib/client.js";
 import { GET_BUILD_CHANGED_TESTS, REVIEW_TEST } from "../lib/queries.js";
-import type { BuildData } from "../lib/types.js";
 
 export interface AcceptOptions {
 	buildId: string;
@@ -24,8 +23,8 @@ export async function accept(opts: AcceptOptions): Promise<void> {
 		return;
 	}
 
-	// Get changed tests
-	const { build } = await gql<{ build: BuildData }>(GET_BUILD_CHANGED_TESTS, {
+	// Get changed tests (with pagination)
+	const build = await fetchBuildWithAllTests(GET_BUILD_CHANGED_TESTS, {
 		buildId: opts.buildId,
 	});
 
