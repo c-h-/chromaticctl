@@ -1,7 +1,7 @@
 {
 	"name": "chromaticctl",
 	"version": "0.1.0",
-	"description": "CLI tool for reviewing Chromatic visual regression tests",
+	"description": "CLI for reviewing Chromatic visual regression tests — built for AI agent integration",
 	"type": "module",
 	"bin": {
 		"chromaticctl": "./dist/cli.js",
@@ -18,16 +18,24 @@
 		"typecheck": "tsc --noEmit",
 		"prepublishOnly": "npm run build"
 	},
-	"keywords": ["chromatic", "visual-testing", "storybook", "cli", "visual-regression"],
+	"keywords": [
+		"chromatic",
+		"visual-testing",
+		"storybook",
+		"cli",
+		"visual-regression",
+		"ai-agent",
+		"automation"
+	],
 	"author": "Charlie Hulcher <charlie@kindo.ai>",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/c-h-/chromatic-ctl.git"
+		"url": "git+https://github.com/c-h-/chromaticctl.git"
 	},
-	"homepage": "https://github.com/c-h-/chromatic-ctl#readme",
+	"homepage": "https://github.com/c-h-/chromaticctl#readme",
 	"bugs": {
-		"url": "https://github.com/c-h-/chromatic-ctl/issues"
+		"url": "https://github.com/c-h-/chromaticctl/issues"
 	},
 	"engines": {
 		"node": ">=20"
