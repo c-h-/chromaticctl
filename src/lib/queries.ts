@@ -23,12 +23,12 @@ export const GET_PROJECT_LAST_BUILD = `
 `;
 
 export const GET_BUILD = `
-  query GetBuild($buildId: ID!, $after: String) {
+  query GetBuild($buildId: ID!) {
     build(id: $buildId) {
       ... on StartedBuild {
         id number status branch commit createdAt webUrl storybookUrl specCount componentCount
         testCount
-        tests(first: 100, after: $after, statuses: [PENDING, DENIED, ACCEPTED]) {
+        tests(first: 100, statuses: [PENDING, DENIED, ACCEPTED]) {
           nodes {
             id status result webUrl
             story { id storyId name component { name title } }
@@ -49,7 +49,7 @@ export const GET_BUILD = `
       ... on CompletedBuild {
         id number status result branch commit createdAt webUrl storybookUrl specCount componentCount
         testCount
-        tests(first: 100, after: $after, statuses: [PENDING, DENIED, ACCEPTED, PASSED]) {
+        tests(first: 100, statuses: [PENDING, DENIED, ACCEPTED, PASSED]) {
           nodes {
             id status result webUrl
             story { id storyId name component { name title } }
@@ -75,11 +75,11 @@ export const GET_BUILD = `
 `;
 
 export const GET_BUILD_CHANGED_TESTS = `
-  query GetBuildChangedTests($buildId: ID!, $after: String) {
+  query GetBuildChangedTests($buildId: ID!) {
     build(id: $buildId) {
       ... on StartedBuild {
         id number status branch commit webUrl
-        tests(first: 100, after: $after, statuses: [PENDING, DENIED]) {
+        tests(first: 100, statuses: [PENDING, DENIED]) {
           nodes {
             id status result webUrl
             story { id storyId name component { name title } }
@@ -99,7 +99,7 @@ export const GET_BUILD_CHANGED_TESTS = `
       }
       ... on CompletedBuild {
         id number status branch commit webUrl
-        tests(first: 100, after: $after, statuses: [PENDING, DENIED]) {
+        tests(first: 100, statuses: [PENDING, DENIED]) {
           nodes {
             id status result webUrl
             story { id storyId name component { name title } }
