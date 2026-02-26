@@ -126,6 +126,15 @@ export async function gql<T = unknown>(
 }
 
 /**
+ * Inject an `after` cursor into a query's `tests(first: N, ...)` calls.
+ * Chromatic's API rejects `$after` as a declared query variable, so we
+ * inline the cursor value directly into the query string for pagination.
+ */
+function injectAfterCursor(query: string, cursor: string): string {
+	return query.replace(/tests\(first:\s*(\d+),/g, `tests(first: $1, after: "${cursor}",`);
+}
+
+/**
  * Fetch a build and paginate through all test results.
  * Collects all test nodes across pages into a single build object.
  */
@@ -140,10 +149,8 @@ export async function fetchBuildWithAllTests(
 	let cursor = build.tests.pageInfo.endCursor;
 
 	while (cursor) {
-		const { build: nextPage } = await gql<{ build: BuildData }>(query, {
-			...variables,
-			after: cursor,
-		});
+		const paginatedQuery = injectAfterCursor(query, cursor);
+		const { build: nextPage } = await gql<{ build: BuildData }>(paginatedQuery, variables);
 		if (!nextPage?.tests) break;
 		allNodes.push(...nextPage.tests.nodes);
 		if (!nextPage.tests.pageInfo?.hasNextPage) break;

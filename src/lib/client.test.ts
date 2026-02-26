@@ -149,34 +149,11 @@ describe("fetchBuildWithAllTests", () => {
 	it("paginates through multiple pages", async () => {
 		const { fetchBuildWithAllTests } = await import("./client.js");
 
+		const fetchMock = vi.fn();
 		let callCount = 0;
-		vi.stubGlobal(
-			"fetch",
-			vi.fn().mockImplementation(() => {
-				callCount++;
-				if (callCount === 1) {
-					return Promise.resolve({
-						ok: true,
-						json: () =>
-							Promise.resolve({
-								data: {
-									build: {
-										id: "b1",
-										number: 1,
-										status: "COMPLETED",
-										branch: "main",
-										commit: "abc123",
-										createdAt: "2025-01-01",
-										tests: {
-											nodes: [{ id: "t1" }, { id: "t2" }],
-											totalCount: 3,
-											pageInfo: { hasNextPage: true, endCursor: "cursor1" },
-										},
-									},
-								},
-							}),
-					});
-				}
+		fetchMock.mockImplementation(() => {
+			callCount++;
+			if (callCount === 1) {
 				return Promise.resolve({
 					ok: true,
 					json: () =>
@@ -190,20 +167,51 @@ describe("fetchBuildWithAllTests", () => {
 									commit: "abc123",
 									createdAt: "2025-01-01",
 									tests: {
-										nodes: [{ id: "t3" }],
+										nodes: [{ id: "t1" }, { id: "t2" }],
 										totalCount: 3,
-										pageInfo: { hasNextPage: false, endCursor: null },
+										pageInfo: { hasNextPage: true, endCursor: "cursor1" },
 									},
 								},
 							},
 						}),
 				});
-			}),
-		);
+			}
+			return Promise.resolve({
+				ok: true,
+				json: () =>
+					Promise.resolve({
+						data: {
+							build: {
+								id: "b1",
+								number: 1,
+								status: "COMPLETED",
+								branch: "main",
+								commit: "abc123",
+								createdAt: "2025-01-01",
+								tests: {
+									nodes: [{ id: "t3" }],
+									totalCount: 3,
+									pageInfo: { hasNextPage: false, endCursor: null },
+								},
+							},
+						},
+					}),
+			});
+		});
+		vi.stubGlobal("fetch", fetchMock);
 
-		const result = await fetchBuildWithAllTests("query { build }", { buildId: "b1" });
+		const query = `query GetBuild($buildId: ID!) {
+			build(id: $buildId) { tests(first: 100, statuses: [PENDING]) { nodes { id } pageInfo { hasNextPage endCursor } totalCount } }
+		}`;
+		const result = await fetchBuildWithAllTests(query, { buildId: "b1" });
 		expect(result.tests?.nodes).toHaveLength(3);
 		expect(result.tests?.nodes.map((n) => n.id)).toEqual(["t1", "t2", "t3"]);
+
+		// Verify the second call injects the cursor into the query string
+		const secondCallBody = JSON.parse(fetchMock.mock.calls[1][1].body);
+		expect(secondCallBody.query).toContain('after: "cursor1"');
+		// Variables should NOT contain `after`
+		expect(secondCallBody.variables).not.toHaveProperty("after");
 
 		vi.unstubAllGlobals();
 	});
